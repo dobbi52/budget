@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>우리집 가계부</title>
+<title>수다네 가계부</title>
 <meta name="theme-color" content="#2F5D3A">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,7 +276,7 @@ const sampleNote=()=>S.sample?`<p class="note">지금 보이는 금액과 내역
 
 function home(){const a=inMonth(month),inc=sum(a,t=>t.type==='in'),out=sum(a,t=>t.type==='out'),sv=sum(a,isMove),left=inc-out-sv;
   const bs=budgets(month).filter(b=>b.budget).sort((x,y)=>y.p-x.p).slice(0,4);const rec=sorted(a).slice(0,5);
-  return `<div class="top"><div><div class="small">우리집 가계부</div><h1>${mLabel(month)}</h1></div><div style="display:flex;align-items:center">${mnav()}<button class="icon" id="setBtn" aria-label="설정"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+  return `<div class="top"><div><div class="small">수다네 가계부</div><h1>${mLabel(month)}</h1></div><div style="display:flex;align-items:center">${mnav()}<button class="icon" id="setBtn" aria-label="설정"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
   <section class="hero"><div><div style="font-size:13px;opacity:.85">이번 달 남은 돈</div><div class="big"><span data-count="${left}" data-key="left">${won(left)}</span>원</div></div><div class="duo trio"><div><span style="font-size:12px;opacity:.85">수입</span><b data-count="${inc}" data-key="inc">${won(inc)}</b></div><div><span style="font-size:12px;opacity:.85">지출</span><b data-count="${out}" data-key="out">${won(out)}</b></div><div><span style="font-size:12px;opacity:.85">저축·상환</span><b data-count="${sv}" data-key="sv">${won(sv)}</b></div></div></section>
   <section class="card"><div class="row"><h2>분류별 예산</h2><button class="link" data-go="stats">전체 보기</button></div>${bs.length?bs.map(budRow).join(''):'<p class="empty">설정에서 분류별 한도를 정해 주세요.</p>'}</section>
   <section class="card" style="gap:0"><div class="row" style="margin-bottom:4px"><h2>최근 내역</h2><button class="link" data-go="list">전체 보기</button></div>${rec.length?rec.map(txRow).join(''):'<p class="empty">아직 내역이 없어요. 가운데 + 버튼으로 입력해 보세요.</p>'}</section>
@@ -346,7 +346,7 @@ function countUp(el){const to=+el.dataset.count,k=tab+el.dataset.key;if(lastC[k]
   const t0=performance.now(),D=650;el.textContent=won(from);const step=n=>{const p=Math.min((n-t0)/D,1),e=1-Math.pow(1-p,3);el.textContent=won(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function gate(){return `<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center">
   <div style="width:72px;height:72px;border-radius:24px;background:var(--acc);color:var(--accInk);display:flex;align-items:center;justify-content:center;margin:0 auto">${ico('예금',34)}</div>
-  <h1 style="margin:0;font-size:26px">우리집 가계부</h1>
+  <h1 style="margin:0;font-size:26px">수다네 가계부</h1>
   ${denied?`<p class="small">${esc(me&&me.email)} 계정은 이 가계부에 등록되어 있지 않아요.</p><button class="primary" id="outBtn" style="max-width:320px;margin:0 auto">다른 계정으로 로그인</button>`
    :me?'<p class="small">기록을 불러오는 중…</p>'
    :`<p class="small">두 사람의 구글 계정으로만 들어올 수 있어요.</p><button class="primary" id="loginBtn" style="max-width:320px;margin:0 auto">구글로 로그인</button><p class="small" id="lerr" style="color:var(--warn)"></p><p class="note">카카오톡 안에서 열었다면 오른쪽 위 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.</p>`}</div>`}
