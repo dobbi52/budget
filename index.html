@@ -101,7 +101,6 @@ nav.tabs .plus{justify-self:center;width:54px;height:54px;border-radius:27px;bac
 .veil.open .sheet{transform:none}
 .sheet{background:var(--card);width:100%;max-width:480px;max-height:92vh;overflow:hidden;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.25,1.12,.4,1)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
-.swap{overflow:hidden}
 .seg4{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--track);border-radius:14px;padding:4px}
 .seg4 .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:10px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);transform:translateX(calc(var(--i) * 100%));transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
 .seg4 button{position:relative;z-index:1;height:38px;border:0;background:transparent;color:var(--sub);font-size:14px;cursor:pointer}
@@ -395,7 +394,7 @@ const TYPES=[['out','지출'],['in','수입'],['save','저축'],['repay','상환
 const SIGN={out:'−',in:'+',save:'₩',repay:'−'};
 const seg4=(ty,attr)=>`<div class="seg4" role="group" aria-label="구분" style="--i:${TYPES.findIndex(x=>x[0]===ty)}"><span class="ind" aria-hidden="true"></span>${TYPES.map(([k,l])=>`<button ${attr}="${k}" class="${ty===k?'on':''}" aria-pressed="${ty===k}">${l}</button>`).join('')}</div>`;
 function swap(el,html){if(el._h===html)return;const h0=el.offsetHeight;el.innerHTML=html;el._h=html;if(RM)return;const h1=el.offsetHeight;
-  if(h0!==h1)el.animate([{height:h0+'px'},{height:h1+'px'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(h0!==h1){el.style.overflow='hidden';const a=el.animate([{height:h0+'px'},{height:h1+'px'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});const done=()=>{el.style.overflow=''};a.onfinish=done;a.oncancel=done;setTimeout(done,400)}
   if(html)el.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'})}
 const typeChips=(d,attr)=>`<div class="types">${TYPES.map(([k,l])=>`<button class="chip pick ${d.type===k?'on':''}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
 const targetsFor=type=>type==='save'?S.accts.filter(a=>!isLoan(a)):type==='repay'?S.accts.filter(isLoan):null;
