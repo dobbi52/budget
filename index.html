@@ -586,7 +586,8 @@ function openSet(){const listEd=(key,label,withBudget)=>`<div class="set"><span 
   ${listEd('cats','지출 분류와 월 한도',true)}${listEd('incs','수입 분류')}${listEd('pays','결제수단')}
   <div class="set"><span class="lab">고정 수입·지출 (매달 자동 등록)</span>${fx||'<p class="empty">없음</p>'}<button class="add" id="fxAdd">+ 고정 항목 추가</button></div>
   <div class="set"><span class="lab">계정</span><p class="small" style="margin:0">${badge(S.user)} ${esc(me?me.email:'')} 로 로그인했어요. 기록은 두 사람이 함께 봐요.</p><button class="danger" id="logout" style="border-color:var(--line);color:var(--sub)">로그아웃</button></div>
-  <div class="set"><span class="lab">데이터</span><p class="small" style="margin:0">내역만 모두 지우고 분류, 계좌, 고정 항목은 남겨요. 두 사람 모두에게서 지워져요.</p><button class="danger" id="wipe">모든 내역 지우기</button></div>`);
+  <div class="set"><span class="lab">데이터</span><p class="small" style="margin:0">내역만 모두 지우고 분류, 계좌, 고정 항목은 남겨요. 두 사람 모두에게서 지워져요.</p><button class="danger" id="wipe">모든 내역 지우기</button></div>`,`<button class="primary" id="setSave">저장</button>`);
+  document.getElementById('setSave').onclick=()=>{flushSave();save();close('저장했어요')};
   sheet.querySelector('[data-close]').onclick=()=>close();
   sheet.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themePref=b.dataset.themeSet;try{localStorage.setItem('ledger.theme',themePref)}catch(e){}applyTheme();openSet()});
   document.getElementById('logout').onclick=()=>{signOut(auth);close()};
