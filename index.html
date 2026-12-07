@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#2F5D3A">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 조용하고 실용적인 생활 도구. IDEA: 통장 정리하듯 한 장씩 넘기는 가계부.
@@ -96,6 +101,11 @@ a.more,button.link{color:var(--acc);background:none;border:0;font-size:13px;curs
 .day .row{padding:0 4px;font-size:12px;color:var(--sub)}
 .day .card{padding:4px 14px;gap:0}
 .note{font-size:12px;color:var(--sub);text-align:center}
+.gate{animation:fadeUp .35s ease-out}
+.dots{display:flex;gap:6px;justify-content:center;height:20px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--acc);opacity:.3;animation:dot 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{opacity:1;transform:translateY(-3px)}}
 .in-l{animation:inL .3s cubic-bezier(.2,.8,.2,1)}.in-r{animation:inR .3s cubic-bezier(.2,.8,.2,1)}
 .stg{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms)}
 .bar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -249,7 +259,7 @@ function defaults(){return{v:1,names:{a:'용수',b:'다은'},members:{},
   incs:['월급','수당','상여','기타 수입'].map((n,i)=>({id:'i'+(i+1),name:n})),
   pays:['현대카드','체크카드','현금','계좌이체'].map((n,i)=>({id:'p'+(i+1),name:n})),
   fixed:[],done:{},accts:[],snap:{},lastPay:{},tx:[]}}
-let S=defaults(),ready=false,me=null,denied=false;
+let S=defaults(),ready=false,me=null,denied=false,authKnown=false,entered=false;
 const SKEYS=['names','members','cats','incs','pays','fixed','done','accts','snap','lastPay'];
 const base={set:{},tx:{}};const srt=o=>Array.isArray(o)?o.map(srt):o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=srt(o[k]),r),{}):o;const canon=o=>JSON.stringify(srt(o??null));const clean=o=>JSON.parse(JSON.stringify(o??null));
 function save(){if(!ready||!me)return;const ops=[];const upd={};
@@ -375,16 +385,18 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let flashId=null;const lastC={},lastB={},TABS=['home','list','stats','assets'];
 function countUp(el){const to=+el.dataset.count,k=tab+el.dataset.key;if(lastC[k]===undefined){lastC[k]=to;return}const from=lastC[k];lastC[k]=to;if(RM||from===to)return;
   const t0=performance.now(),D=650;el.textContent=won(from);const step=n=>{const p=Math.min((n-t0)/D,1),e=1-Math.pow(1-p,3);el.textContent=won(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function gate(){return `<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center">
+function gate(){return `<div class="gate" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center">
   <div style="width:72px;height:72px;border-radius:24px;background:var(--acc);color:var(--accInk);display:flex;align-items:center;justify-content:center;margin:0 auto">${ico('예금',34)}</div>
   <h1 style="margin:0;font-size:26px">수다네 가계부</h1>
   ${denied?`<p class="small">${esc(me&&me.email)} 계정은 이 가계부에 등록되어 있지 않아요.</p><button class="primary" id="outBtn" style="max-width:320px;margin:0 auto">다른 계정으로 로그인</button>`
-   :me?'<p class="small">기록을 불러오는 중…</p>'
+   :(!authKnown||me)?'<div class="dots" aria-label="불러오는 중"><i></i><i></i><i></i></div>'
    :`<p class="small">두 사람의 구글 계정으로만 들어올 수 있어요.</p><button class="primary" id="loginBtn" style="max-width:320px;margin:0 auto">구글로 로그인</button><p class="small" id="lerr" style="color:var(--warn)"></p><p class="note">카카오톡 안에서 열었다면 오른쪽 위 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.</p>`}</div>`}
-function render(anim){document.querySelector('nav.tabs').style.display=ready?'':'none';
+function render(anim){const nv=document.querySelector('nav.tabs');nv.style.display=ready?'':'none';
+  if(ready&&!entered){entered=true;anim='enter';if(!RM)nv.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)'})}
   if(!ready){V.innerHTML=gate();const lb=document.getElementById('loginBtn');if(lb)lb.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{const el=document.getElementById('lerr');if(el)el.textContent='로그인하지 못했어요. ('+(e.code||e.message)+')'});const ob=document.getElementById('outBtn');if(ob)ob.onclick=()=>signOut(auth);return}
   V.innerHTML={home,list,stats,assets}[tab]();
-  if(anim&&anim!=='f'&&!RM)V.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
+  if(anim==='enter'&&!RM)V.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.9,.3,1)'});
+  else if(anim&&anim!=='f'&&!RM)V.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
   if(flashId){const el=V.querySelector(`[data-edit="${flashId}"]`);if(el&&!RM)el.classList.add('flash');flashId=null}
   V.querySelectorAll('[data-bk]').forEach(i=>{const k=tab+i.dataset.bk,w=i.style.width,from=lastB[k]===undefined?'0%':lastB[k];lastB[k]=w;if(RM||from===w)return;i.style.width=from;requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=w}))});
   V.querySelectorAll('[data-count]').forEach(countUp);
@@ -592,7 +604,7 @@ function txApply(qs){let ch=false;for(const c of qs.docChanges()){const id=c.doc
     const cur=S.tx.find(t=>t.id===id);if(cur){for(const k of Object.keys(cur))if(!(k in d))delete cur[k];Object.assign(cur,d)}else S.tx.push(d);ch=true}
   return ch}
 function setApply(snap){const d=snap.data();if(!d)return false;let ch=false;for(const k of SKEYS){if(d[k]===undefined)continue;const j=canon(d[k]);if(j!==base.set[k]){S[k]=d[k];base.set[k]=j;ch=true}}return ch}
-onAuthStateChanged(auth,async u=>{unsubs.forEach(f=>f());unsubs=[];me=u;ready=false;denied=false;S=defaults();base.set={};base.tx={};render();
+onAuthStateChanged(auth,async u=>{unsubs.forEach(f=>f());unsubs=[];authKnown=true;me=u;ready=false;entered=false;denied=false;S=defaults();base.set={};base.tx={};render();
   if(!u)return;let gotSet=false,gotTx=false,exists=false;
   const tryBoot=()=>{if(ready||!gotSet||!gotTx)return;if(!exists){for(const k of SKEYS)base.set[k]=undefined}finishBoot()};
   unsubs.push(onSnapshot(setRef,snap=>{exists=exists||snap.exists();const ch=snap.exists()&&setApply(snap);if(!gotSet){gotSet=true;tryBoot()}else if(ch&&ready&&!veil.classList.contains('open'))render()},e=>{console.error(e);denied=true;render()}));
