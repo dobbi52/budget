@@ -86,6 +86,9 @@ nav.tabs{z-index:5}
 .duo.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .duo.trio div{padding:9px 10px}.duo.trio b{font-size:14.5px}
 .amt.sv{color:var(--acc)}
+.tx.wrap{flex-wrap:wrap}
+.loanbar{flex-basis:100%;padding-left:46px;margin-top:6px}
+.bar i.ln{background:color-mix(in srgb,var(--warn) 75%,transparent)}
 .aicon{width:36px;height:36px;border-radius:12px;background:var(--accSoft);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
 .bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
@@ -161,7 +164,8 @@ nav.tabs .plus{justify-self:center;width:54px;height:54px;border-radius:27px;bac
 .amtRow input:focus,.amtRow input:focus-visible{outline:none}
 .amtRow input{border:0;background:transparent;text-align:right;font-size:38px;font-weight:700;padding:2px 0;width:100%;color:var(--ink)}
 .amtRow input::placeholder{color:var(--line)}
-.kor{font-size:13px;color:var(--sub);text-align:right;margin:-10px 12px 0;min-height:18px;line-height:18px}
+.kor{font-size:13px;color:var(--sub);text-align:right;margin:6px 12px 0;min-height:18px;line-height:18px}
+.sbody>.kor{margin-top:-10px}
 .won{font-size:20px;font-weight:700;color:var(--sub);padding-right:6px}
 .sign{width:44px;height:44px;border-radius:22px;border:0;font-size:26px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sign.out{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
@@ -266,7 +270,7 @@ function defaults(){return{v:1,names:{a:'용수',b:'다은'},members:{},
   incs:['월급','수당','상여','기타 수입'].map((n,i)=>({id:'i'+(i+1),name:n})),
   pays:['현대카드','체크카드','현금','계좌이체'].map((n,i)=>({id:'p'+(i+1),name:n})),
   fixed:[],done:{},accts:[],snap:{},lastPay:{},tx:[]}}
-const APP_VER='v1.3 · 12월 7일 20:47';
+const APP_VER='v1.4 · 12월 7일 20:49';
 let S=defaults(),ready=false,me=null,denied=false,authKnown=false,entered=false;
 const SKEYS=['names','members','cats','incs','pays','fixed','done','accts','snap','lastPay'];
 const base={set:{},tx:{}};const srt=o=>Array.isArray(o)?o.map(srt):o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=srt(o[k]),r),{}):o;const canon=o=>JSON.stringify(srt(o??null));const clean=o=>JSON.parse(JSON.stringify(o??null));
@@ -363,7 +367,7 @@ function assets(){const ks=['saving','deposit','pension','loan'];const ast=S.acc
   return `<div class="top"><h1>우리 자산</h1></div>
   <section class="hero"><div><div style="font-size:13px;opacity:.85">순자산</div><div class="big"><span data-count="${nw}" data-key="nw">${won(nw)}</span>원</div></div><div class="duo"><div><span style="font-size:12px;opacity:.85">자산</span><b data-count="${ast}" data-key="ast">${won(ast)}</b></div><div><span style="font-size:12px;opacity:.85">대출</span><b data-count="${debt}" data-key="debt">${won(debt)}</b></div></div></section>
   <section class="card"><h2>순자산 변화</h2><div style="height:140px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end">${ms.map((k,i)=>{const v=vals[i];return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span style="font-size:11px;color:var(--sub);white-space:nowrap">${v===null?'':short(v)}</span><div style="width:100%;height:${v===null?2:Math.max(Math.abs(v)/mx*90,2)}px;border-radius:6px 6px 2px 2px;background:${v!==null&&v<0?'var(--warn)':i===5?'var(--acc)':'var(--accSoft)'}"></div><span style="font-size:12px;color:var(--sub)">${Number(k.slice(5))}월</span></div>`}).join('')}</div></section>
-  ${groups.length?groups.map(g=>`<section class="card" style="gap:0"><div class="row" style="margin-bottom:4px"><h2>${KIND[g.k]}</h2><span class="small" style="white-space:nowrap">${won(g.L.reduce((s,a)=>s+a.bal,0))}</span></div>${g.L.map(a=>`<button class="tx" data-acct="${a.id}"><span class="aicon">${ico(KIND[a.kind],20)}</span><div class="m"><div>${esc(a.name)}</div><div class="small">${esc(sub(a))}</div></div><span class="amt ${isLoan(a)?'':'sv'}">${isLoan(a)?'-':''}${won(a.bal)}</span></button>`).join('')}</section>`).join(''):'<p class="empty">아직 등록한 계좌가 없어요. 아래 버튼으로 적금, 예금, 연금, 대출을 추가해 보세요.</p>'}
+  ${groups.length?groups.map(g=>`<section class="card" style="gap:0"><div class="row" style="margin-bottom:4px"><h2>${KIND[g.k]}</h2><span class="small" style="white-space:nowrap">${g.k==='loan'?(()=>{const b=g.L.reduce((s,a)=>s+a.bal,0),o=g.L.reduce((s,a)=>s+Math.max(a.orig||a.bal,a.bal),0);return '남은 '+won(b)+(o?' · '+Math.round((o-b)/o*100)+'% 갚음':'')})():won(g.L.reduce((s,a)=>s+a.bal,0))}</span></div>${g.L.map(a=>{const lo=isLoan(a),o=lo?Math.max(a.orig||a.bal,a.bal):0,rem=o?a.bal/o*100:0,paid=o?Math.round((o-a.bal)/o*100):0;return `<button class="tx ${lo?'wrap':''}" data-acct="${a.id}"><span class="aicon">${ico(KIND[a.kind],20)}</span><div class="m"><div>${esc(a.name)}</div><div class="small">${esc(sub(a))}</div></div><span class="amt ${lo?'':'sv'}">${lo?'-':''}${won(a.bal)}</span>${lo?`<div class="loanbar"><div class="bar" style="height:10px"><i class="ln" data-bk="loan${a.id}" style="width:${rem.toFixed(1)}%"></i></div><div class="row small" style="margin-top:4px"><span>${paid}% 갚음</span><span>처음 ${won(o)}</span></div></div>`:''}</button>`}).join('')}</section>`).join(''):'<p class="empty">아직 등록한 계좌가 없어요. 아래 버튼으로 적금, 예금, 연금, 대출을 추가해 보세요.</p>'}
   <button class="add" id="acctAdd" style="height:48px">+ 계좌 추가</button>
   <p class="note">적금에 넣거나 대출을 갚을 때는 가운데 + 버튼에서 ‘저축’이나 ‘상환’을 고르면 잔액이 자동으로 바뀌어요.</p>`}
 
@@ -373,19 +377,20 @@ function openAcct(a){const edit=!!a;const d=a?{...a}:{kind:'saving',name:'',bal:
     <div class="types">${Object.entries(KIND).map(([k,l])=>`<button class="chip pick ${d.kind===k?'on':''}" data-kind="${k}">${l}</button>`).join('')}</div>
     <div><label class="lab" for="aname">이름</label><input class="field" id="aname" value="${esc(d.name)}" placeholder="${loan?'예: 전세자금대출':'예: 아이 적금'}"></div>
     <div><span class="lab">${loan?'남은 대출금':'지금 잔액'}</span><div class="amtRow"><span class="sign ${loan?'out':'save'}" aria-hidden="true">${loan?'−':'₩'}</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="${loan?'남은 대출금':'지금 잔액'} (원)" value="${d.bal?won(d.bal):''}"><span class="won">원</span></div>${edit?`<p class="small" style="margin:6px 0 0">이자가 붙었거나 실제 잔액과 다르면 여기서 맞춰 주세요. 마지막 갱신 ${a.updated?nice(a.updated):'-'}</p>`:''}</div>
+    ${loan?`<div><label class="lab" for="aorig">처음 빌린 금액</label><input class="field" id="aorig" inputmode="numeric" value="${d.orig?won(d.orig):''}" placeholder="비우면 지금 남은 대출금으로 시작"><p class="small" style="margin:6px 0 0">자산 탭에서 얼마나 갚았는지 막대로 보여 줄 때 기준이 돼요.</p></div>`:''}
     ${d.kind==='saving'?`<div><label class="lab" for="amon">월 납입액 (선택)</label><input class="field" id="amon" inputmode="numeric" value="${d.monthly?won(d.monthly):''}" placeholder="예: 300,000"></div>`:''}
     ${d.kind==='saving'||d.kind==='deposit'?`<div><span class="lab">만기일 (선택)</span><div class="meta" style="justify-content:flex-start;margin:0"><label class="pill">${CAL}<span>${d.maturity?nice(d.maturity):'만기일 고르기'}</span><input type="date" id="amat" value="${d.maturity||''}" aria-label="만기일"></label>${d.maturity?'<button class="link" id="noMat">없애기</button>':''}</div></div>`:''}
     ${d.kind==='saving'&&!edit?'<p class="small" style="margin:0">매달 자동으로 쌓으려면 저장 후 설정 › 고정 수입·지출에서 ‘저축’으로 추가해 주세요.</p>':''}
     <p class="err" id="err"></p>`,
     `${edit?'<button class="danger" id="del" style="flex:1">삭제</button>':''}<button class="primary" id="ok" style="flex:2">저장</button>`);
     if(edit&&S.fixed.some(f=>f.v.some(x=>x.acct===a.id))){const e=document.getElementById('err');e.style.color='var(--sub)';e.textContent='삭제하면 이 계좌로 연결된 고정 항목도 함께 지워져요. 지난 내역은 남아요.'}
-    const amt=document.getElementById('amt');moneyIn(amt);const mon=document.getElementById('amon');if(mon)moneyIn(mon);
-    const keep=()=>{d.name=document.getElementById('aname').value.trim();d.bal=num(amt.value);if(mon)d.monthly=num(mon.value);const m=document.getElementById('amat');if(m)d.maturity=m.value||''};
+    const amt=document.getElementById('amt');moneyIn(amt);const mon=document.getElementById('amon');if(mon)moneyIn(mon);const ori=document.getElementById('aorig');if(ori)moneyIn(ori);
+    const keep=()=>{d.name=document.getElementById('aname').value.trim();d.bal=num(amt.value);if(mon)d.monthly=num(mon.value);const o2=document.getElementById('aorig');if(o2)d.orig=num(o2.value);const m=document.getElementById('amat');if(m)d.maturity=m.value||''};
     sheet.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{keep();d.kind=b.dataset.kind;draw()});
     const m=document.getElementById('amat');if(m)m.onchange=()=>{keep();draw()};const nm2=document.getElementById('noMat');if(nm2)nm2.onclick=()=>{keep();d.maturity='';draw()};
     sheet.querySelector('[data-close]').onclick=()=>close();
     document.getElementById('ok').onclick=()=>{keep();if(!d.name){document.getElementById('err').textContent='이름을 입력해 주세요.';return}
-      const rec={kind:d.kind,name:d.name,bal:d.bal,monthly:d.kind==='saving'?d.monthly||0:0,maturity:(d.kind==='saving'||d.kind==='deposit')?d.maturity||'':''};
+      const rec={kind:d.kind,name:d.name,bal:d.bal,monthly:d.kind==='saving'?d.monthly||0:0,maturity:(d.kind==='saving'||d.kind==='deposit')?d.maturity||'':'',orig:d.kind==='loan'?Math.max(d.orig||d.bal,d.bal):0};
       if(edit){if(a.bal!==rec.bal||!a.updated)rec.updated=todayStr();Object.assign(a,rec)}else S.accts.push({...rec,id:'a'+uid(),updated:todayStr()});
       snapshot();save();close(edit?'수정했어요':'추가했어요')};
     if(edit)twoTap(document.getElementById('del'),()=>{S.accts=S.accts.filter(x=>x!==a);S.fixed=S.fixed.filter(f=>!f.v.some(x=>x.acct===a.id));snapshot();save();close('삭제했어요')})};
@@ -611,6 +616,7 @@ function finishBoot(){const em=me.email.toLowerCase();S.members=S.members||{};
   if(!Object.values(S.members).includes(em)){if(!S.members.a)S.members.a=em;else if(!S.members.b)S.members.b=em;else{denied=true;render();return}}
   S.user=Object.keys(S.members).find(k=>S.members[k]===em);
   if(!S.cats.some(c=>c.id==='cint'))S.cats.push({id:'cint',name:'대출 이자',budget:0});
+  for(const a of S.accts||[])if(a.kind==='loan'&&!a.orig)a.orig=a.bal;
   normFixed();runFixed();ready=true;save();render('f')}
 function txApply(qs){let ch=false;for(const c of qs.docChanges()){const id=c.doc.id;
     if(c.type==='removed'){if(base.tx[id]!==undefined){delete base.tx[id];S.tx=S.tx.filter(t=>t.id!==id);ch=true}continue}
