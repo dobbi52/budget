@@ -268,6 +268,8 @@ function defaults(){return{v:1,names:{a:'용수',b:'다은'},members:{},
 let S=defaults(),ready=false,me=null,denied=false,authKnown=false,entered=false;
 const SKEYS=['names','members','cats','incs','pays','fixed','done','accts','snap','lastPay'];
 const base={set:{},tx:{}};const srt=o=>Array.isArray(o)?o.map(srt):o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=srt(o[k]),r),{}):o;const canon=o=>JSON.stringify(srt(o??null));const clean=o=>JSON.parse(JSON.stringify(o??null));
+let saveT=null;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;save()},500)}
+function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;save()}}
 function save(){if(!ready||!me)return;const ops=[];const upd={};
   for(const k of SKEYS){const j=canon(S[k]);if(j!==base.set[k]){upd[k]=clean(S[k]);base.set[k]=j}}
   if(Object.keys(upd).length)ops.push(b=>b.set(setRef,upd,{mergeFields:Object.keys(upd)}));
@@ -432,7 +434,7 @@ let tT;function toast(m){const t=document.getElementById('toast');t.textContent=
   sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',end)}
 function open(h,foot){const was=veil.classList.contains('open'),old=sheet.querySelector('.sbody'),st=was&&old?old.scrollTop:0;
   sheet.onclick=null;sheet.onchange=null;sheet.innerHTML=`<div class="grab" aria-hidden="true"></div><div class="sbody${foot?'':' last'}">${h}</div>${foot?`<div class="sfoot">${foot}</div>`:''}`;if(st)sheet.querySelector('.sbody').scrollTop=st;veil.classList.add('open');document.body.style.overflow='hidden'}
-function close(msg){veil.classList.remove('open');document.body.style.overflow='';render(msg?'f':null);if(msg)toast(msg)}
+function close(msg){flushSave();const ae=document.activeElement;if(ae&&ae.blur)ae.blur();veil.classList.remove('open');document.body.style.overflow='';render(msg?'f':null);if(msg)toast(msg)}
 const head=t=>`<div class="head"><h2>${t}</h2><button class="icon" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
 function moneyIn(el){el.addEventListener('input',()=>{const n=num(el.value);el.value=n?won(n):''})}
@@ -588,8 +590,8 @@ function openSet(){const listEd=(key,label,withBudget)=>`<div class="set"><span 
   sheet.querySelector('[data-close]').onclick=()=>close();
   sheet.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themePref=b.dataset.themeSet;try{localStorage.setItem('ledger.theme',themePref)}catch(e){}applyTheme();openSet()});
   document.getElementById('logout').onclick=()=>{signOut(auth);close()};
-  sheet.querySelectorAll('[data-name]').forEach(i=>i.onchange=()=>{S.names[i.dataset.name]=i.value.trim()||S.names[i.dataset.name];save();openSet()});
-  sheet.querySelectorAll('[data-p]').forEach(i=>{if(i.dataset.p==='budget')moneyIn(i);i.onchange=()=>{const o=S[i.dataset.k].find(c=>c.id===i.dataset.id);if(i.dataset.p==='budget')o.budget=num(i.value);else o.name=i.value.trim()||o.name;save()}});
+  sheet.querySelectorAll('[data-name]').forEach(i=>i.oninput=()=>{const v=i.value.trim();if(v){S.names[i.dataset.name]=v;saveSoon()}});
+  sheet.querySelectorAll('[data-p]').forEach(i=>{if(i.dataset.p==='budget')moneyIn(i);i.addEventListener('input',()=>{const o=S[i.dataset.k].find(c=>c.id===i.dataset.id);if(!o)return;if(i.dataset.p==='budget')o.budget=num(i.value);else{const v=i.value.trim();if(v)o.name=v}saveSoon()})});
   sheet.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm,o=S[k].find(c=>c.id===b.dataset.id);if(S[k].filter(c=>!c.hidden).length<2)return;
     if(S.tx.some(t=>t.cat===o.id||t.pay===o.id)||S.fixed.some(f=>f.v.some(x=>x.cat===o.id||x.pay===o.id)))o.hidden=true;else S[k]=S[k].filter(c=>c!==o);save();openSet()});
   sheet.querySelectorAll('[data-addk]').forEach(b=>b.onclick=()=>{const k=b.dataset.addk;S[k].push({id:k[0]+uid(),name:k==='pays'?'새 결제수단':'새 분류',budget:0});save();openSet();
@@ -616,6 +618,7 @@ onAuthStateChanged(auth,async u=>{unsubs.forEach(f=>f());unsubs=[];authKnown=tru
   unsubs.push(onSnapshot(setRef,snap=>{exists=exists||snap.exists();const ch=snap.exists()&&setApply(snap);if(!gotSet){gotSet=true;tryBoot()}else if(ch&&ready&&!veil.classList.contains('open'))render()},e=>{console.error(e);denied=true;render()}));
   unsubs.push(onSnapshot(txCol,qs=>{const ch=txApply(qs);if(!gotTx){gotTx=true;tryBoot()}else if(ch&&ready)render()},e=>{console.error(e);denied=true;render()}));
 });
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready){runFixed();save();render()}});
 render();
 }
