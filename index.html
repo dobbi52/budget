@@ -84,7 +84,7 @@ nav.tabs{z-index:5}
 .duo div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 12px}
 .duo b{display:block;font-size:16px;white-space:nowrap}
 .duo.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.duo.trio div{padding:9px 10px}.duo.trio b{font-size:14.5px}
+.duo.trio div{padding:9px 10px;overflow:hidden}.duo.trio b{font-size:clamp(12px,3.7vw,14.5px);letter-spacing:-.2px}
 .amt.sv{color:var(--acc)}
 .tx.wrap{flex-wrap:wrap}
 .loanbar{flex-basis:100%;padding-left:46px;margin-top:6px}
@@ -270,7 +270,7 @@ function defaults(){return{v:1,names:{a:'용수',b:'다은'},members:{},
   incs:['월급','수당','상여','기타 수입'].map((n,i)=>({id:'i'+(i+1),name:n})),
   pays:['현대카드','체크카드','현금','계좌이체'].map((n,i)=>({id:'p'+(i+1),name:n})),
   fixed:[],done:{},accts:[],snap:{},lastPay:{},tx:[]}}
-const APP_VER='v1.4 · 12월 7일 20:49';
+const APP_VER='v1.5 · 12월 7일 20:53';
 let S=defaults(),ready=false,me=null,denied=false,authKnown=false,entered=false;
 const SKEYS=['names','members','cats','incs','pays','fixed','done','accts','snap','lastPay'];
 const base={set:{},tx:{}};const srt=o=>Array.isArray(o)?o.map(srt):o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=srt(o[k]),r),{}):o;const canon=o=>JSON.stringify(srt(o??null));const clean=o=>JSON.parse(JSON.stringify(o??null));
@@ -446,7 +446,7 @@ const head=t=>`<div class="head"><h2>${t}</h2><button class="icon" data-close ar
 const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
 function hangul(n){if(!n)return'';const D='영일이삼사오육칠팔구',S=['','십','백','천'],U=['','만','억','조'];const out=[];let u=0;
   while(n>0&&u<U.length){const g=n%10000;n=Math.floor(n/10000);if(g){let t='';const ds=String(g).padStart(4,'0');for(let i=0;i<4;i++){const d=+ds[i];if(!d)continue;const p=3-i;t+=(d===1&&p>0?'':D[d])+S[p]}if(u===1&&g===1)t='';out.unshift(t+U[u])}u++}return out.join(' ')}
-function korLine(el){const box=el.closest('.amtRow');if(!box)return;let k=box.nextElementSibling;if(!k||!k.classList.contains('kor')){k=document.createElement('div');k.className='kor';k.setAttribute('aria-live','polite');box.after(k)}const n=num(el.value);k.textContent=n?hangul(n)+' 원':''}
+function korLine(el){const box=el.closest('.amtRow');if(!box)return;const L=el.value.length;el.style.fontSize=L>12?'24px':L>10?'28px':L>8?'33px':'';let k=box.nextElementSibling;if(!k||!k.classList.contains('kor')){k=document.createElement('div');k.className='kor';k.setAttribute('aria-live','polite');box.after(k)}const n=num(el.value);k.textContent=n?hangul(n)+' 원':''}
 function moneyIn(el){korLine(el);el.addEventListener('input',()=>{const n=num(el.value);el.value=n?won(n):'';korLine(el)})}
 function twoTap(btn,fn){const orig=btn.textContent;btn.onclick=()=>{if(btn.dataset.armed){fn()}else{btn.dataset.armed=1;btn.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=orig}},3000)}}}
 
