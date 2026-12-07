@@ -1,0 +1,13 @@
+{
+  "name": "수다네 가계부",
+  "short_name": "수다네 가계부",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F3EC",
+  "theme_color": "#2F5D3A",
+  "icons": [
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
