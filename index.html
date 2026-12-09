@@ -213,6 +213,8 @@ nav.tabs .plus{justify-self:center;width:54px;height:54px;margin:0;border-radius
 .ipgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:16px;background:var(--bg);margin:-2px 0 6px}
 .ipgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font-size:11px;cursor:pointer}
 .ipgrid button.on{border-color:var(--acc);background:var(--accSoft);color:var(--acc);font-weight:700}
+.tdesc{font-size:10.5px;font-weight:400;color:var(--sub);line-height:1.25;margin-top:-3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;padding:0 2px}
+.set .field.dsc{height:38px;margin:-2px 0 6px 48px;width:calc(100% - 96px);font-size:16px;color:var(--sub)}
 .grid4 .chip.tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;line-height:1.3}
 .crow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .crow .m{flex:1}
@@ -280,7 +282,7 @@ function defaults(){return{v:1,names:{a:'용수',b:'다은'},members:{},
   incs:['월급','수당','상여','기타 수입'].map((n,i)=>({id:'i'+(i+1),name:n})),
   pays:['현대카드','체크카드','현금','계좌이체'].map((n,i)=>({id:'p'+(i+1),name:n})),
   fixed:[],done:{},accts:[],snap:{},lastPay:{},tx:[]}}
-const APP_VER='v1.8 · 12월 8일 15:18';
+const APP_VER='v1.9 · 12월 9일 18:28';
 let S=defaults(),ready=false,me=null,denied=false,authKnown=false,entered=false;
 const SKEYS=['names','members','cats','incs','pays','fixed','done','accts','snap','lastPay','card'];
 const base={set:{},tx:{}};const srt=o=>Array.isArray(o)?o.map(srt):o&&typeof o==='object'?Object.keys(o).sort().reduce((r,k)=>(r[k]=srt(o[k]),r),{}):o;const canon=o=>JSON.stringify(srt(o??null));const clean=o=>JSON.parse(JSON.stringify(o??null));
@@ -499,7 +501,7 @@ function swap(el,html){if(el._h===html)return;const h0=el.offsetHeight;el.innerH
 const typeChips=(d,attr)=>`<div class="types">${TYPES.map(([k,l])=>`<button class="chip pick ${d.type===k?'on':''}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
 const targetsFor=type=>type==='save'?S.accts.filter(a=>!isLoan(a)):type==='repay'?S.accts.filter(isLoan):null;
 const targetGrid=(d)=>{const T=targetsFor(d.type);if(T){return T.length?`<div class="grid2">${T.map(a=>`<button class="chip pick atile ${d.acct===a.id?'on':''}" data-acctpick="${a.id}">${ico(KIND[a.kind],20)}<span><b>${esc(a.name)}</b><small>${KIND[a.kind]} · ${won(a.bal)}</small></span></button>`).join('')}</div>`:`<div class="card" style="background:var(--bg)"><p class="small" style="margin:0">${d.type==='save'?'적금, 예금, 연금':'대출'} 계좌가 아직 없어요. 자산 탭에서 먼저 추가해 주세요.</p><button class="link" data-goassets style="align-self:flex-start">자산 탭으로 가기</button></div>`}
-  const cats=(d.type==='out'?S.cats:S.incs).filter(c=>(!c.hidden&&c.id!=='cint')||c.id===d.cat);return `<div class="grid4">${cats.map(c=>`<button class="chip pick tile ${d.cat===c.id?'on':''}" data-cat="${c.id}">${ico(c.icon||c.name)}<span>${esc(c.name)}</span></button>`).join('')}</div>`};
+  const cats=(d.type==='out'?S.cats:S.incs).filter(c=>(!c.hidden&&c.id!=='cint')||c.id===d.cat);return `<div class="grid4">${cats.map(c=>`<button class="chip pick tile ${d.cat===c.id?'on':''}" data-cat="${c.id}">${ico(c.icon||c.name)}<span>${esc(c.name)}</span>${c.desc?`<small class="tdesc">${esc(c.desc)}</small>`:''}</button>`).join('')}</div>`};
 
 function openTx(t){const edit=!!t;let L0=edit&&S.tx.find(x=>x.link===t.id);
   const d=t?{...t,amount:t.amount+(L0?L0.amount:0),interest:L0?L0.amount:0}:{type:'out',amount:0,interest:0,cat:'',acct:'',pay:S.pays.find(p=>!p.hidden)?.id,memo:'',date:todayStr(),who:S.user};
@@ -619,7 +621,7 @@ function openFixed(f){const edit=!!f,now=mKey(todayStr()),cur=edit?curVer(f):nul
   draw()}
 
 let openPick=null;
-function openSet(){const listEd=(key,label,withBudget)=>`<div class="set"><span class="lab">${label}</span>${S[key].filter(c=>!c.hidden&&c.id!=='cint').map(c=>`<div class="line">${key!=='pays'?`<button class="x ipk ${openPick===key+'|'+c.id?'on':''}" data-ipick="${key}|${c.id}" aria-label="${esc(c.name)} 아이콘 고르기">${ico(c.icon||c.name,20)}</button>`:''}<input class="field" data-k="${key}" data-id="${c.id}" data-p="name" value="${esc(c.name)}" aria-label="이름">${withBudget?`<input class="field" style="width:132px;flex:none;text-align:right" inputmode="numeric" data-k="${key}" data-id="${c.id}" data-p="budget" value="${c.budget?won(c.budget):''}" placeholder="한도 없음" aria-label="${esc(c.name)} 월 한도">`:''}<button class="x" data-rm="${key}" data-id="${c.id}" aria-label="${esc(c.name)} 빼기">✕</button></div>${openPick===key+'|'+c.id?`<div class="ipgrid">${ICON_PICK.map(([k,l])=>`<button class="${(c.icon||c.name)===k?'on':''}" data-iset="${k}" aria-label="${l}">${ico(k,22)}<span>${l}</span></button>`).join('')}</div>`:''}`).join('')}<button class="add" data-addk="${key}">+ 추가</button></div>`;
+function openSet(){const listEd=(key,label,withBudget)=>`<div class="set"><span class="lab">${label}</span>${S[key].filter(c=>!c.hidden&&c.id!=='cint').map(c=>`<div class="line">${key!=='pays'?`<button class="x ipk ${openPick===key+'|'+c.id?'on':''}" data-ipick="${key}|${c.id}" aria-label="${esc(c.name)} 아이콘 고르기">${ico(c.icon||c.name,20)}</button>`:''}<input class="field" data-k="${key}" data-id="${c.id}" data-p="name" value="${esc(c.name)}" aria-label="이름">${withBudget?`<input class="field" style="width:132px;flex:none;text-align:right" inputmode="numeric" data-k="${key}" data-id="${c.id}" data-p="budget" value="${c.budget?won(c.budget):''}" placeholder="한도 없음" aria-label="${esc(c.name)} 월 한도">`:''}<button class="x" data-rm="${key}" data-id="${c.id}" aria-label="${esc(c.name)} 빼기">✕</button></div>${key!=='pays'?`<input class="field dsc" data-k="${key}" data-id="${c.id}" data-p="desc" value="${esc(c.desc||'')}" placeholder="설명 (선택) 예: 보험, 적금 등" aria-label="${esc(c.name)} 설명">`:''}${openPick===key+'|'+c.id?`<div class="ipgrid">${ICON_PICK.map(([k,l])=>`<button class="${(c.icon||c.name)===k?'on':''}" data-iset="${k}" aria-label="${l}">${ico(k,22)}<span>${l}</span></button>`).join('')}</div>`:''}`).join('')}<button class="add" data-addk="${key}">+ 추가</button></div>`;
   const fx=S.fixed.map(f=>{const c=curVer(f);return `<button class="fxrow" data-fx="${f.id}" style="opacity:${f.paused?.6:1}">${badge(c.who)}<span class="m"><span style="display:block;font-weight:500">${esc(c.memo)}</span><span class="small">${esc(fxStatus(f))}</span></span><b class="amt ${c.type==='in'?'in':c.type==='save'?'sv':''}">${c.type==='in'?'+':c.type==='save'?'':'-'}${won(c.amount)}</b></button>`}).join('');
   open(`${head('설정')}
   <div class="set"><span class="lab">화면 모드</span><div class="seg three" role="group" aria-label="화면 모드">${[['auto','폰 설정 따라'],['light','라이트'],['dark','다크']].map(([v,l])=>`<button data-theme-set="${v}" class="${themePref===v?'on':''}">${l}</button>`).join('')}</div></div>
@@ -637,7 +639,7 @@ function openSet(){const listEd=(key,label,withBudget)=>`<div class="set"><span 
   sheet.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themePref=b.dataset.themeSet;try{localStorage.setItem('ledger.theme',themePref)}catch(e){}applyTheme();openSet()});
   document.getElementById('logout').onclick=()=>{signOut(auth);close()};
   sheet.querySelectorAll('[data-name]').forEach(i=>i.oninput=()=>{const v=i.value.trim();if(v){S.names[i.dataset.name]=v;saveSoon()}});
-  sheet.querySelectorAll('[data-p]').forEach(i=>{if(i.dataset.p==='budget')moneyIn(i);i.addEventListener('input',()=>{const o=S[i.dataset.k].find(c=>c.id===i.dataset.id);if(!o)return;if(i.dataset.p==='budget')o.budget=num(i.value);else{const v=i.value.trim();if(v)o.name=v}saveSoon()})});
+  sheet.querySelectorAll('[data-p]').forEach(i=>{if(i.dataset.p==='budget')moneyIn(i);i.addEventListener('input',()=>{const o=S[i.dataset.k].find(c=>c.id===i.dataset.id);if(!o)return;if(i.dataset.p==='budget')o.budget=num(i.value);else if(i.dataset.p==='desc'){const v=i.value.trim();if(v)o.desc=v;else delete o.desc}else{const v=i.value.trim();if(v)o.name=v}saveSoon()})});
   sheet.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm,o=S[k].find(c=>c.id===b.dataset.id);if(S[k].filter(c=>!c.hidden).length<2)return;
     if(S.tx.some(t=>t.cat===o.id||t.pay===o.id)||S.fixed.some(f=>f.v.some(x=>x.cat===o.id||x.pay===o.id)))o.hidden=true;else S[k]=S[k].filter(c=>c!==o);save();openSet()});
   sheet.querySelectorAll('[data-addk]').forEach(b=>b.onclick=()=>{const k=b.dataset.addk;S[k].push({id:k[0]+uid(),name:k==='pays'?'새 결제수단':'새 분류',budget:0});save();openSet();
@@ -655,6 +657,7 @@ function finishBoot(){const em=me.email.toLowerCase();S.members=S.members||{};
   S.user=Object.keys(S.members).find(k=>S.members[k]===em);
   if(!S.cats.some(c=>c.id==='cint'))S.cats.push({id:'cint',name:'대출 이자',budget:0});
   for(const a of S.accts||[])if(a.kind==='loan'&&!a.orig)a.orig=a.bal;
+  for(const c of [...S.cats,...S.incs]){const m=!c.desc&&c.name.length>8&&c.name.match(/^(.+?)\s*\((.+)\)\s*$/);if(m){c.name=m[1].trim();c.desc=m[2].trim()}}
   normFixed();runFixed();ready=true;save();render('f')}
 function txApply(qs){let ch=false;for(const c of qs.docChanges()){const id=c.doc.id;
     if(c.type==='removed'){if(base.tx[id]!==undefined){delete base.tx[id];S.tx=S.tx.filter(t=>t.id!==id);ch=true}continue}
